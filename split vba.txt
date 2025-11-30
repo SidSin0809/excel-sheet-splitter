@@ -1,0 +1,43 @@
+' VBA Code to Split Excel Sheet into Multiple Files
+' Each file will contain 500 sequences and be named numerically
+
+Sub SplitSheetIntoFiles()
+    Dim ws As Worksheet
+    Dim newBook As Workbook
+    Dim newSheet As Worksheet
+    Dim rowCount As Long
+    Dim batchSize As Long
+    Dim fileNumber As Long
+    Dim startRow As Long
+    Dim endRow As Long
+    Dim savePath As String
+    
+    ' Set initial values
+    Set ws = ThisWorkbook.Sheets("Sheet1")
+    rowCount = ws.Cells(ws.Rows.Count, 1).End(xlUp).Row
+    batchSize = 500
+    fileNumber = 1
+    savePath = ThisWorkbook.Path & "\"
+    
+    For startRow = 2 To rowCount Step batchSize
+        endRow = startRow + batchSize - 1
+        If endRow > rowCount Then endRow = rowCount
+        
+        ' Create a new workbook
+        Set newBook = Workbooks.Add
+        Set newSheet = newBook.Sheets(1)
+        newSheet.Name = "Sheet1"
+        
+        ' Copy data
+        ws.Range(ws.Cells(1, 1), ws.Cells(1, 1)).Copy Destination:=newSheet.Cells(1, 1) ' Copy header
+        ws.Range(ws.Cells(startRow, 1), ws.Cells(endRow, 1)).Copy Destination:=newSheet.Cells(2, 1)
+        
+        ' Save the new workbook
+        newBook.SaveAs Filename:=savePath & fileNumber & ".xlsx"
+        newBook.Close SaveChanges:=False
+        
+        fileNumber = fileNumber + 1
+    Next startRow
+    
+    MsgBox "Files have been created successfully."
+End Sub
